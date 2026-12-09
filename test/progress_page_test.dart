@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Imports Flutter Material Design widgets.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Imports the ProgressPage being tested.
 import 'package:student_task_manager/pages/progress_page.dart';
