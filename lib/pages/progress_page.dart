@@ -1,5 +1,5 @@
 // Imports Flutter's Material Design widgets.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Creates the Progress page.
 class ProgressPage extends StatelessWidget {
