@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'pages/home_page.dart';
+import 'theme/app_theme.dart';
+
 
 // This is where the application starts.
 void main() {
@@ -20,12 +22,8 @@ class StudyNestApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
 
       // Sets the general colours and design of the app.
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3F51B5),
-        ),
-      ),
+      theme: AppTheme.light,
+      
 
       // Displays the HomePage when the app starts.
       home: const HomePage(),
