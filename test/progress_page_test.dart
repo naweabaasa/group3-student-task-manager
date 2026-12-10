@@ -122,4 +122,29 @@ void main() {
 
     expect(find.text('Up next'), findsNothing);
   });
+
+  // Tests that the "Completed" card lists finished tasks and is hidden if none.
+  testWidgets('completed card lists finished tasks', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const ProgressPage(
+        total: 2,
+        completed: 1,
+        pending: 1,
+        upNext: ['Task B'],
+        doneTasks: ['Task A'],
+      )),
+    );
+
+    expect(find.text('Completed'), findsNWidgets(2)); // stat label + card
+    expect(find.text('Task A'), findsOneWidget);
+  });
+
+  testWidgets('completed card is hidden when nothing is completed',
+      (tester) async {
+    await tester.pumpWidget(
+      _wrap(const ProgressPage(total: 1, completed: 0, pending: 1)),
+    );
+
+    expect(find.text('Completed'), findsOneWidget); // stat label only
+  });
 }
