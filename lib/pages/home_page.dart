@@ -134,6 +134,12 @@ class _HomePageState extends State<HomePage> {
           for (final task in _tasks)
             if (!task.isCompleted) task.title,
         ],
+
+        // Titles of the tasks that are already completed.
+        doneTasks: [
+          for (final task in _tasks)
+            if (task.isCompleted) task.title,
+        ],
       ),
 
       // Displays the profile page.
