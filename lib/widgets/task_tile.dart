@@ -4,23 +4,34 @@ import '../models/task.dart';
 
 // A reusable widget that shows ONE task as a card.
 class TaskTile extends StatelessWidget {
+  // The task this card displays.
   final Task task;
-  final VoidCallback onToggle;
 
-  // TODO (Feature 1): Add an onDelete function here, like onToggle.
+  // Called when the checkbox is ticked or unticked.
+  // It receives the new checkbox value (true = ticked).
+  final void Function(bool? value) onToggle;
 
-  const TaskTile({super.key, required this.task, required this.onToggle});
+  // Called when the delete (bin) icon is pressed.
+  final VoidCallback onDelete;
+
+  const TaskTile({
+    super.key,
+    required this.task,
+    required this.onToggle,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
+        // Checkbox on the left. Ticking it sends the new value to HomePage.
         leading: Checkbox(
           value: task.isCompleted,
-          onChanged: (value) {
-            onToggle();
-          },
+          onChanged: onToggle,
         ),
+
+        // Task title. A completed task gets a line through it.
         title: Text(
           task.title,
           style: TextStyle(
@@ -29,8 +40,13 @@ class TaskTile extends StatelessWidget {
                 : TextDecoration.none,
           ),
         ),
-        // TODO (Feature 1): Add a delete IconButton here using the
-        // "trailing" property of ListTile, and call onDelete when pressed.
+
+        // Bin icon on the right. Pressing it deletes this task.
+        trailing: IconButton(
+          icon: const Icon(Icons.delete_outline),
+          tooltip: 'Delete task',
+          onPressed: onDelete,
+        ),
       ),
     );
   }
