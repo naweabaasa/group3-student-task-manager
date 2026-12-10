@@ -1,7 +1,6 @@
 // Imports Flutter's material design widgets.
 import 'package:material_ui/material_ui.dart';
 
-
 // Imports the Task model.
 import '../models/task.dart';
 
@@ -21,9 +20,6 @@ class HomePage extends StatefulWidget {
 
 // Contains the data and logic for the HomePage.
 class _HomePageState extends State<HomePage> {
-
-  // Keeps track of the currently selected navigation page.
-  int _currentIndex = 0;
 
   // Stores all the tasks in the application.
   final List<Task> _tasks = [
@@ -132,61 +128,73 @@ class _HomePageState extends State<HomePage> {
         total: totalTasks,
         completed: completedTasks,
         pending: pendingTasks,
+
+        // Titles of the tasks that are not completed yet.
+        upNext: [
+          for (final task in _tasks)
+            if (!task.isCompleted) task.title,
+        ],
       ),
 
       // Displays the profile page.
       const ProfilePage(),
     ];
 
-    // Defines the title for each page.
-    const titles = ['My Tasks', 'Progress', 'Profile'];
+    // Manages which of the three tabs is currently selected.
+    return DefaultTabController(
 
-    // Provides the basic page structure.
-    return Scaffold(
+      // The number of tabs in the app.
+      length: 3,
 
-      // Displays the title at the top of the screen.
-      appBar: AppBar(title: Text(titles[_currentIndex])),
+      // Provides the basic page structure.
+      child: Scaffold(
 
-      // Displays the currently selected page.
-      body: pages[_currentIndex],
+        // Creates the header at the top of the screen.
+        appBar: AppBar(
 
-      // Creates the navigation bar at the bottom.
-      bottomNavigationBar: NavigationBar(
-
-        // Highlights the currently selected navigation item.
-        selectedIndex: _currentIndex,
-
-        // Runs when the user selects another page.
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-
-        // Defines the three navigation buttons.
-        destinations: const [
-
-          // Navigation button for the Tasks page.
-          NavigationDestination(
-            icon: Icon(Icons.checklist_outlined),
-            selectedIcon: Icon(Icons.checklist),
-            label: 'Tasks',
+          // Shows an icon and the app name side by side.
+          title: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.task_alt, size: 26),
+              SizedBox(width: 8),
+              Text('StudyNest'),
+            ],
           ),
 
-          // Navigation button for the Progress page.
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: 'Progress',
-          ),
+          // Creates the tab bar underneath the app name.
+          bottom: const TabBar(
 
-          // Navigation button for the Profile page.
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
+            // Colours of the selected and unselected tabs.
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+
+            // Styles the line that marks the selected tab.
+            indicatorColor: Colors.white,
+            indicatorWeight: 3,
+            indicatorSize: TabBarIndicatorSize.tab,
+
+            // Makes the tab names slightly bold.
+            labelStyle: TextStyle(fontWeight: FontWeight.w600),
+
+            // Defines the three tabs.
+            tabs: [
+
+              // Tab for the Tasks page.
+              Tab(icon: Icon(Icons.checklist), text: 'Tasks'),
+
+              // Tab for the Progress page.
+              Tab(icon: Icon(Icons.bar_chart), text: 'Progress'),
+
+              // Tab for the Profile page.
+              Tab(icon: Icon(Icons.person), text: 'Profile'),
+            ],
           ),
-        ],
+        ),
+
+        // Displays the page that matches the selected tab.
+        // Users can also swipe left and right to change tabs.
+        body: TabBarView(children: pages),
       ),
     );
   }
