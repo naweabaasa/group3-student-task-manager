@@ -1,10 +1,12 @@
-# Student Nest
+# StudyNest
+
+**Group 3** | Section C: Group Practical Project
 
 A Flutter student task manager that helps students plan their work, tick tasks off, and see how much they have achieved. Built as the Section C group practical project, on top of the starter Flutter Student Task Manager app.
 
 ## Description
 
-Student Nest lets a student add tasks with a priority and due date, mark them as complete, and track overall progress on a dashboard. A personal profile page greets the student by name, and the app encourages them along the way with friendly messages and a celebration popup when a task is finished.
+StudyNest lets a student add tasks with a priority and due date, mark them as complete, and track overall progress on a dashboard. A personal profile page greets the student by name, and the app encourages them along the way with friendly messages and a celebration popup when a task is finished.
 
 ## Features
 
@@ -37,7 +39,9 @@ The starter app already had three sample tasks, a field to add tasks, a checkbox
 
 | Tasks | Progress | Profile |
 |-------|----------|---------|
-| ![Tasks page](screenshots/task1.png) | ![Tasks page](screenshots/task2.png) | ![Tasks page](screenshots/task2.png) | ![Progress page](screenshots/progress1.png) | ![Progress page](screenshots/progress2.png) | ![Progress page](screenshots/progress3.png) | ![Profile page](screenshots/profile1.png) |
+| ![Tasks page 1](screenshots/task1.png) | ![Progress page 1](screenshots/progress1.png) | ![Profile page](screenshots/profile1.png) |
+| ![Tasks page 2](screenshots/task2.png) | ![Progress page 2](screenshots/progress2.png) | |
+| ![Tasks page 3](screenshots/task3.png) | ![Progress page 3](screenshots/progress3.png) | |
 
 ## Tech Stack
 
@@ -80,8 +84,8 @@ Student-Task-Manager-Flutter-Exam-/
 1. Make sure Flutter is installed. Check with `flutter doctor`.
 2. Clone the repository:
    ```bash
-   git clone <your-repository-url>
-   cd Student-Task-Manager-Flutter-Exam-
+   git clone https://github.com/naweabaasa/student-task-manager.git
+   cd student-task-manager
    ```
 3. Install the dependencies:
    ```bash
