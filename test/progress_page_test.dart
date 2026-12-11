@@ -1,5 +1,3 @@
-progress test
-
 // Imports Flutter's widget testing tools.
 import 'package:flutter_test/flutter_test.dart';
 
