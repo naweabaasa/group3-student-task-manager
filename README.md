@@ -119,7 +119,7 @@ Student-Task-Manager-Flutter-Exam-/
 
 | Branch | Used for |
 |--------|----------|
-| `master` | Main branch with the combined app (Home page and UI) |
+| `master` | Main branch with the combined app (Home page, UI and UX) |
 | `feature/tasks` | Tasks page |
 | `winnie` | Progress page |
 | `raidah-profile` | Profile page |
