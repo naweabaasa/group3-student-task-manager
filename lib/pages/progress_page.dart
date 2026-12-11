@@ -1,6 +1,9 @@
 // Imports Flutter's Material Design widgets.
 import 'package:material_ui/material_ui.dart';
 
+// Imports the profile data so the page can greet the user by name.
+import '../models/profile_data.dart';
+
 // Creates the Progress page.
 class ProgressPage extends StatelessWidget {
 
@@ -98,6 +101,69 @@ class ProgressPage extends StatelessWidget {
 
     // Rocket while the student is making progress.
     return Icons.rocket_launch_outlined;
+  }
+
+  // Returns the first name from a full name, e.g. "Raidah Ahmed" -> "Raidah".
+  // Returns an empty string if the name is empty.
+  String _firstName(String fullName) {
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) return '';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  // Creates the greeting shown at the top of the page.
+  // It listens to the profile data, so the name updates straight away
+  // when the user edits their profile.
+  Widget _greeting(BuildContext context) {
+    return ValueListenableBuilder<Map<String, String>>(
+      valueListenable: ProfileData.profile,
+      builder: (context, profile, _) {
+        final first = _firstName(profile['Name'] ?? '');
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          child: Text(
+            // Uses a plain title if there is no name to show.
+            first.isEmpty ? 'Your progress' : '$first, here is your progress',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        );
+      },
+    );
+  }
+
+  // Creates the celebration card shown only when every task is completed.
+  Widget _celebrationCard() {
+    return Card(
+      color: Colors.green.shade50,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+
+            // Trophy icon on the left.
+            Icon(
+              Icons.emoji_events,
+              size: 36,
+              color: Colors.green.shade700,
+            ),
+
+            const SizedBox(width: 12),
+
+            // Congratulation text that uses the remaining space.
+            Expanded(
+              child: Text(
+                'All done. Time to rest or plan your next goal!',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.green.shade900,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   // Creates a card showing a task statistic.
@@ -220,7 +286,7 @@ class ProgressPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    // Gets the colour used for the bar, icon and message.
+    // Gets the colour used for the bar, ring, icon and message.
     final barColor = _barColor(context);
 
     // Centres the content and stops it stretching on wide screens.
@@ -233,8 +299,17 @@ class ProgressPage extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
 
+            // Friendly greeting using the user's first name.
+            _greeting(context),
+
+            // Celebration card, shown only when every task is completed.
+            if (_allDone) ...[
+              _celebrationCard(),
+              const SizedBox(height: 8),
+            ],
+
             // Card displaying the overall task progress.
-            // The bar and the percentage animate when the progress changes.
+            // The bar, ring and percentage animate when the progress changes.
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
@@ -247,23 +322,52 @@ class ProgressPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
 
-                        // Displays the progress heading and percentage.
+                        // Displays the progress heading and a ring with the percentage inside.
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Overall progress',
-                              style: Theme.of(context).textTheme.titleMedium,
+
+                            // Heading takes the remaining space on the left.
+                            Expanded(
+                              child: Text(
+                                'Overall progress',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                             ),
-                            Text(
-                              '${(value * 100).round()}%',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                    color: barColor,
-                                    fontWeight: FontWeight.w600,
+
+                            // Ring that fills as progress grows, with the percentage in the middle.
+                            SizedBox(
+                              width: 68,
+                              height: 68,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+
+                                  // The circle itself.
+                                  SizedBox.expand(
+                                    child: CircularProgressIndicator(
+                                      value: value,
+                                      strokeWidth: 7,
+                                      strokeCap: StrokeCap.round,
+                                      color: barColor,
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerHighest,
+                                    ),
                                   ),
+
+                                  // The percentage text in the centre of the circle.
+                                  Text(
+                                    '${(value * 100).round()}%',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(
+                                          color: barColor,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -317,6 +421,9 @@ class ProgressPage extends StatelessWidget {
                   Theme.of(context).colorScheme.primary,
                 ),
 
+                // Adds space between the cards.
+                const SizedBox(width: 8),
+
                 // Card showing completed tasks.
                 _statCard(
                   context,
@@ -325,6 +432,9 @@ class ProgressPage extends StatelessWidget {
                   completed,
                   Colors.green.shade700,
                 ),
+
+                // Adds space between the cards.
+                const SizedBox(width: 8),
 
                 // Card showing pending tasks.
                 _statCard(
