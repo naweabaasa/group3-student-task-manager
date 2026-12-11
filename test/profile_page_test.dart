@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:student_task_manager/models/profile_data.dart';
-import 'package:student_task_manager/pages/profile_page.dart';
+import 'package:student_nest/models/profile_data.dart';
+import 'package:student_nest/pages/profile_page.dart';
 
 // Puts the page inside a MaterialApp and Scaffold, which it needs to work.
 Widget _wrap(Widget child) {
@@ -23,6 +23,9 @@ void main() {
     expect(find.text('Course'), findsOneWidget);
     expect(find.text('Year of study'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
+
+    // Scroll down so the Edit profile button is built and visible.
+    await tester.scrollUntilVisible(find.text('Edit profile'), 150);
     expect(find.text('Edit profile'), findsOneWidget);
   });
 
@@ -30,7 +33,8 @@ void main() {
   testWidgets('editing the name updates the page', (tester) async {
     await tester.pumpWidget(_wrap(const ProfilePage()));
 
-    // Open the edit form.
+    // Scroll to the edit button, then open the edit form.
+    await tester.scrollUntilVisible(find.text('Edit profile'), 150);
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
 
@@ -45,7 +49,8 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    // The new name is shown, and the avatar now shows the initials "JD".
+    // Scroll back up to the header, then check the new name and initials "JD".
+    await tester.scrollUntilVisible(find.text('JD'), -150);
     expect(find.text('Jane Doe'), findsWidgets);
     expect(find.text('JD'), findsOneWidget);
   });

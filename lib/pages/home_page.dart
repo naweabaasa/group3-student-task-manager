@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 // Imports the Task model.
 import '../models/task.dart';
 
-// Imports the three pages used in the app.
+// Imports the pages used in the app.
 import 'tasks_page.dart';
 import 'progress_page.dart';
 import 'profile_page.dart';
+
+// Imports deleted tasks data.
+import '../models/profile_data.dart';
 
 // HomePage is a StatefulWidget because its data can change.
 class HomePage extends StatefulWidget {
@@ -23,9 +26,9 @@ class _HomePageState extends State<HomePage> {
 
   // Stores all the tasks in the application.
   final List<Task> _tasks = [
-    Task(title: 'Finish Flutter assignment'),
-    Task(title: 'Revise for database exam'),
-    Task(title: 'Submit group report'),
+    Task(title: 'Finish Flutter assignment', priority: 'High'),
+    Task(title: 'Revise for database exam', priority: 'High'),
+    Task(title: 'Submit group report', priority: 'Medium'),
   ];
 
   // Returns the total number of tasks.
@@ -50,8 +53,8 @@ class _HomePageState extends State<HomePage> {
   // Calculates the number of tasks that are not completed.
   int get pendingTasks => totalTasks - completedTasks;
 
-  // Adds a new task to the task list.
-  void addTask(String title) {
+  // Adds a new task to the task list with the given priority and due date.
+  void addTask(String title, String priority, DateTime? dueDate) {
 
     // Removes unnecessary spaces from the task title.
     final trimmed = title.trim();
@@ -61,8 +64,34 @@ class _HomePageState extends State<HomePage> {
 
     // Updates the screen after adding the task.
     setState(() {
-      _tasks.add(Task(title: trimmed));
+      _tasks.add(Task(
+        title: trimmed,
+        priority: priority,
+        dueDate: dueDate,
+      ));
     });
+  }
+
+  // Clears all completed tasks from the list.
+  void clearCompleted() {
+    setState(() {
+      _tasks.removeWhere((task) => task.isCompleted);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Completed tasks cleared')),
+    );
+  }
+
+  // Updates a task at the given index.
+  void updateTask(int index, Task updatedTask) {
+    setState(() {
+      _tasks[index] = updatedTask;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Task updated')),
+    );
   }
 
   // Changes a task's completion status.
@@ -74,7 +103,7 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  // Deletes a task from the list.
+  // Deletes a task from the list and moves it to the recycle bin.
   void deleteTask(int index) {
 
     // Saves the task before deleting it.
@@ -85,6 +114,9 @@ class _HomePageState extends State<HomePage> {
       _tasks.removeAt(index);
     });
 
+    // Adds the task to the recycle bin.
+    DeletedTasksData.addDeletedTask(removed);
+
     // Hides any previous message.
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
 
@@ -93,7 +125,7 @@ class _HomePageState extends State<HomePage> {
       SnackBar(
         content: Text('Deleted "${removed.title}"'),
 
-        // Provides an option to restore the deleted task.
+        // Provides an option to restore the deleted task from the recycle bin.
         action: SnackBarAction(
           label: 'UNDO',
           onPressed: () {
@@ -103,6 +135,62 @@ class _HomePageState extends State<HomePage> {
               final insertAt = index.clamp(0, _tasks.length);
               _tasks.insert(insertAt, removed);
             });
+
+            // Removes from recycle bin if restored via undo.
+            DeletedTasksData.deletedTasks.value = List.of(
+              DeletedTasksData.deletedTasks.value
+                ..removeWhere((t) => t.title == removed.title),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // Deletes every task at once and moves them all to the recycle bin.
+  void deleteAllTasks() {
+
+    // Does nothing if there are no tasks.
+    if (_tasks.isEmpty) return;
+
+    // Saves a copy of every task before they are removed.
+    final removed = List<Task>.of(_tasks);
+
+    // Clears the whole task list.
+    setState(() {
+      _tasks.clear();
+    });
+
+    // Adds every removed task to the recycle bin.
+    for (final task in removed) {
+      DeletedTasksData.addDeletedTask(task);
+    }
+
+    // Hides any previous message.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+    // Displays a message with an option to restore all the tasks.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted ${removed.length} tasks'),
+
+        // Provides an option to bring every task back.
+        action: SnackBarAction(
+          label: 'UNDO',
+          onPressed: () {
+
+            // Puts every deleted task back in its original order.
+            setState(() {
+              _tasks.addAll(removed);
+            });
+
+            // Takes those tasks out of the recycle bin again.
+            DeletedTasksData.deletedTasks.value = List.of(
+              DeletedTasksData.deletedTasks.value
+                ..removeWhere(
+                  (t) => removed.any((r) => r.title == t.title),
+                ),
+            );
           },
         ),
       ),
@@ -122,6 +210,9 @@ class _HomePageState extends State<HomePage> {
         onAdd: addTask,
         onToggle: toggleTask,
         onDelete: deleteTask,
+        onDeleteAll: deleteAllTasks,
+        onClearCompleted: clearCompleted,
+        onUpdate: updateTask,
       ),
 
       // Displays the progress page with task statistics.

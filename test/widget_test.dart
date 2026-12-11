@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Imports the main application file.
-import 'package:student_task_manager/main.dart';
+import 'package:student_nest/main.dart';
 
 // Main function where the test begins.
 void main() {

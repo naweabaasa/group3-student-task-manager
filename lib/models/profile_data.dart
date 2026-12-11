@@ -26,3 +26,34 @@ class ProfileData {
     profile.value = Map.of(defaultProfile);
   }
 }
+
+// Holds deleted tasks so they can be recovered from the recycle bin.
+class DeletedTasksData {
+  // List of deleted tasks, stored in a ValueNotifier so the UI updates when tasks are restored.
+  static final ValueNotifier<List<dynamic>> deletedTasks =
+      ValueNotifier<List<dynamic>>([]);
+
+  // Adds a task to the recycle bin.
+  static void addDeletedTask(dynamic task) {
+    final current = List.of(deletedTasks.value);
+    current.add(task);
+    deletedTasks.value = current;
+  }
+
+  // Removes a task from the recycle bin (permanently deleted).
+  static void permanentlyDelete(int index) {
+    final current = List.of(deletedTasks.value);
+    current.removeAt(index);
+    deletedTasks.value = current;
+  }
+
+  // Clears all deleted tasks.
+  static void clear() {
+    deletedTasks.value = [];
+  }
+
+  // Resets the recycle bin. The tests call this before each test.
+  static void reset() {
+    deletedTasks.value = [];
+  }
+}
