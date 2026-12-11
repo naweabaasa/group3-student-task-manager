@@ -87,8 +87,8 @@ Student-Task-Manager-Flutter-Exam-/
 
 ## Installation
 
-1. Make sure Flutter is installed. Check with `flutter doctor`.
-2. Clone the repository:
+1. Installed Flutter. Checked with `flutter doctor`.
+2. Each collaborator cloned the repository:
    ```bash
    git clone https://github.com/naweabaasa/student-task-manager.git
    cd student-task-manager
