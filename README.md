@@ -37,11 +37,17 @@ The starter app already had three sample tasks, a field to add tasks, a checkbox
 
 ## Screenshots
 
-| Tasks | Progress | Profile |
-|-------|----------|---------|
-| ![Tasks page 1](screenshots/task1.png) | ![Progress page 1](screenshots/progress1.png) | ![Profile page](screenshots/profile1.png) |
-| ![Tasks page 2](screenshots/task2.png) | ![Progress page 2](screenshots/progress2.png) | |
-| ![Tasks page 3](screenshots/task3.png) | ![Progress page 3](screenshots/progress3.png) | |
+### Tasks
+
+<img src="screenshots/task1.png" alt="Tasks page 1" width="32%"> <img src="screenshots/task2.png" alt="Tasks page 2" width="32%"> <img src="screenshots/task3.png" alt="Tasks page 3" width="32%">
+
+### Progress
+
+<img src="screenshots/progress1.png" alt="Progress page 1" width="32%"> <img src="screenshots/progress2.png" alt="Progress page 2" width="32%"> <img src="screenshots/progress3.png" alt="Progress page 3" width="32%">
+
+### Profile
+
+<img src="screenshots/profile1.png" alt="Profile page" width="32%">
 
 ## Tech Stack
 
@@ -120,9 +126,9 @@ Student-Task-Manager-Flutter-Exam-/
 
 ## Group Contributions
 
-| Name | Registration Number | GitHub Username | Contribution |
-|------|---------------------|-----------------|--------------|
-| Nawe Abaasa (Group Leader) | 2025/DSC/0012/SS | <github-username> | Created the repository and worked on the master branch; built the Home page and the overall UI |
-| Keeya Tracy | 2025/DSC/004/SS | <github-username> | Tasks page |
-| Winnie Among | 2025/DSC/001/SS | <github-username> | Progress page |
-| Ntale Raidah | 2025/DSC/0020/SS | <github-username> | Profile page |
+| Name | Registration Number | Contribution |
+|------|---------------------|--------------|
+| Nawe Abaasa (Group Leader) | 2025/DSC/0012/SS | **Home page and UI/UX design.** Created the repository and worked on the master branch.<br>• Home page that holds the task list and the Tasks, Progress and Profile tabs<br>• UI/UX design: consistent colour palette, clear typography, icons, cards and spacing<br>• Its own look and identity ("StudyNest"), different from the starter app |
+| Keeya Tracy | 2025/DSC/004/SS | **Tasks page.**<br>• Delete tasks: a delete button on each task, and the list updates straight away<br>• Task counter: total number of tasks<br>• Completed tasks: number of completed tasks<br>• Empty message: "No tasks available. Add a new task!"<br>• List, add and complete tasks<br>• Extras: priorities, due dates, editing, filters, Recycle Bin, congratulations popup |
+| Winnie Among | 2025/DSC/001/SS | **Progress page.**<br>• Dashboard with total, completed and pending counts<br>• `LinearProgressIndicator` showing overall progress<br>• Encouraging messages that change with progress, and a message when all tasks are done<br>• Cards and icons used throughout<br>• Extras: progress ring with percentage, "Up next" and "Completed" cards |
+| Ntale Raidah | 2025/DSC/0020/SS | **Profile page.**<br>• Student name, student ID, course and year of study, stored in a Map<br>• Avatar showing the student's initials<br>• Edit option to change the details |
