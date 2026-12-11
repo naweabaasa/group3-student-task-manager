@@ -98,9 +98,10 @@ class _HomePageState extends State<HomePage> {
           label: 'UNDO',
           onPressed: () {
 
-            // Adds the deleted task back at its original position.
+            // Adds the deleted task back at its original position (clamped to valid bounds).
             setState(() {
-              _tasks.insert(index, removed);
+              final insertAt = index.clamp(0, _tasks.length);
+              _tasks.insert(insertAt, removed);
             });
           },
         ),
