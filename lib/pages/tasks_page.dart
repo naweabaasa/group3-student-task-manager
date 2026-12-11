@@ -1,25 +1,31 @@
+// lib/pages/tasks_page.dart
+
+// Imports Flutter's Material Design widgets.
 import 'package:material_ui/material_ui.dart';
 
+// Imports the Task model.
 import '../models/task.dart';
+
+// Imports the card used to show each task.
 import '../widgets/task_tile.dart';
 
-// TAB 1: TASKS
-// Shows the add-task form, the task counters, and the list of tasks.
-// The tasks live in HomePage; this page only displays them and calls
-// the functions HomePage gives it when the user does something.
+// Creates the Tasks page.
+// It is a StatefulWidget because it owns the text controller for the input.
 class TasksPage extends StatefulWidget {
-  // The list of tasks to display.
+
+  // The list of tasks, owned by HomePage.
   final List<Task> tasks;
 
-  // HomePage function that adds a task with the given title.
+  // Adds a new task with the given title.
   final void Function(String title) onAdd;
 
-  // HomePage function that sets a task's completed value.
+  // Ticks or unticks the task at the given position.
   final void Function(int index, bool? value) onToggle;
 
-  // HomePage function that deletes the task at the given position.
+  // Deletes the task at the given position.
   final void Function(int index) onDelete;
 
+  // Constructor receives the task data and actions from HomePage.
   const TasksPage({
     super.key,
     required this.tasks,
@@ -28,21 +34,38 @@ class TasksPage extends StatefulWidget {
     required this.onDelete,
   });
 
+  // Creates the state object for TasksPage.
   @override
   State<TasksPage> createState() => _TasksPageState();
 }
 
+// Contains the data and logic for the Tasks page.
 class _TasksPageState extends State<TasksPage> {
-  // Reads the text typed into the TextField.
-  final TextEditingController taskController = TextEditingController();
 
-  // Counts how many tasks in the list are ticked.
-  int get completedCount {
+  // Reads and clears the text typed in the "New task" field.
+  final TextEditingController _controller = TextEditingController();
+
+  // Frees the controller when the page is closed.
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  // Sends the typed text to HomePage, then clears the field.
+  void _submit() {
+    widget.onAdd(_controller.text);
+    _controller.clear();
+  }
+
+  // Counts the completed tasks in the list.
+  int get _completedCount {
     int count = 0;
 
-    // Look at every task one by one.
+    // Goes through each task in the list.
     for (final task in widget.tasks) {
-      // Add 1 to the count if this task is completed.
+
+      // Checks whether the current task is completed.
       if (task.isCompleted) {
         count++;
       }
@@ -51,88 +74,181 @@ class _TasksPageState extends State<TasksPage> {
     return count;
   }
 
-  // Sends the typed text to HomePage, then empties the text box.
-  void submitTask() {
-    widget.onAdd(taskController.text);
-    taskController.clear();
-  }
-
-  // Frees the text controller when the page is closed.
-  @override
-  void dispose() {
-    taskController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          // Box where the user types a new task.
-          TextField(
-            controller: taskController,
-            decoration: const InputDecoration(
-              hintText: 'Enter a new task',
-              border: OutlineInputBorder(),
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // Button that adds the typed task.
-          ElevatedButton(onPressed: submitTask, child: const Text('Add Task')),
-
-          const SizedBox(height: 20),
-
-          const Text(
-            'My Academic Tasks',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 10),
-
-          // Counters: total tasks on the left, completed tasks on the right.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  // Creates a card showing one counter (total or completed).
+  // Uses the same tinted-circle style as the Progress page.
+  Widget _counterCard(
+    BuildContext context,
+    IconData icon,
+    String label,
+    int value,
+    Color accent,
+  ) {
+    return Expanded(
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          child: Row(
             children: [
-              Text('Total tasks: ${widget.tasks.length}'),
-              Text('Completed: $completedCount'),
+
+              // Icon inside a softly tinted circle.
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: accent.withValues(alpha: 0.12),
+                child: Icon(icon, size: 24, color: accent),
+              ),
+
+              const SizedBox(width: 12),
+
+              // The number and its label.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$value',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  Text(label),
+                ],
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
 
-          const SizedBox(height: 10),
+  // Creates the message shown when there are no tasks.
+  Widget _emptyMessage(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
 
-          // The rest of the screen shows either the empty message or the list.
-          Expanded(
-            child: widget.tasks.isEmpty
-                // No tasks: show an icon and a message in the middle.
-                ? const Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.inbox_outlined, size: 64),
-                        SizedBox(height: 12),
-                        Text('No tasks available. Add a new task!'),
-                      ],
-                    ),
-                  )
-                // Has tasks: build one TaskTile per task.
-                : ListView.builder(
-                    itemCount: widget.tasks.length,
-                    itemBuilder: (context, index) {
-                      return TaskTile(
-                        task: widget.tasks[index],
-                        // Pass this task's position and the new checkbox value.
-                        onToggle: (value) => widget.onToggle(index, value),
-                        // Pass this task's position so HomePage deletes the right one.
-                        onDelete: () => widget.onDelete(index),
-                      );
-                    },
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+
+            // Large icon inside a soft circle.
+            Container(
+              padding: const EdgeInsets.all(26),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.inbox_outlined,
+                size: 52,
+                color: scheme.onPrimaryContainer,
+              ),
+            ),
+
+            const SizedBox(height: 18),
+
+            // The required empty-state message.
+            Text(
+              'No tasks available. Add a new task!',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Builds the Tasks page interface.
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    // Centres the content and stops it stretching on wide screens.
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+
+              // Two counters side by side: total and completed.
+              Row(
+                children: [
+
+                  // Total number of tasks.
+                  _counterCard(
+                    context,
+                    Icons.list_alt,
+                    'Total',
+                    widget.tasks.length,
+                    scheme.primary,
                   ),
+
+                  // Number of completed tasks.
+                  _counterCard(
+                    context,
+                    Icons.check_circle_outline,
+                    'Completed',
+                    _completedCount,
+                    Colors.green.shade700,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              // Row with the text field and the Add button.
+              Row(
+                children: [
+
+                  // Text field for typing a new task.
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+
+                      // Pressing Enter on the keyboard also adds the task.
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+
+                      decoration: const InputDecoration(
+                        labelText: 'New task',
+                        prefixIcon: Icon(Icons.edit_outlined),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  // Button that adds the typed task.
+                  FilledButton.icon(
+                    onPressed: _submit,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add'),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 12),
+
+              // Shows the empty message when there are no tasks,
+              // otherwise shows the scrolling list of tasks.
+              Expanded(
+                child: widget.tasks.isEmpty
+                    ? _emptyMessage(context)
+                    : ListView.builder(
+                        itemCount: widget.tasks.length,
+                        itemBuilder: (context, index) {
+                          return TaskTile(
+                            task: widget.tasks[index],
+                            onToggle: (value) => widget.onToggle(index, value),
+                            onDelete: () => widget.onDelete(index),
+                          );
+                        },
+                      ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
