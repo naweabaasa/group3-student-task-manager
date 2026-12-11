@@ -37,7 +37,7 @@ The starter app already had three sample tasks, a field to add tasks, a checkbox
 
 | Tasks | Progress | Profile |
 |-------|----------|---------|
-| ![Tasks page](screenshots/tasks.png) | ![Progress page](screenshots/progress.png) | ![Profile page](screenshots/profile.png) |
+| ![Tasks page](screenshots/tasks1.png) | ![Progress page](screenshots/progress1.png) | ![Profile page](screenshots/profile1.png) |
 
 ## Tech Stack
 
