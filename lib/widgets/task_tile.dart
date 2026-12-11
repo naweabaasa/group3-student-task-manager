@@ -1,19 +1,24 @@
+// lib/widgets/task_tile.dart
+
+// Imports Flutter's Material Design widgets.
 import 'package:material_ui/material_ui.dart';
 
+// Imports the Task model.
 import '../models/task.dart';
 
-// A reusable widget that shows ONE task as a card.
+// Displays one task as a card. It is reused for every task in the list.
 class TaskTile extends StatelessWidget {
-  // The task this card displays.
+
+  // The task shown by this card.
   final Task task;
 
-  // Called when the checkbox is ticked or unticked.
-  // It receives the new checkbox value (true = ticked).
-  final void Function(bool? value) onToggle;
+  // Runs when the checkbox is ticked or unticked.
+  final ValueChanged<bool?> onToggle;
 
-  // Called when the delete (bin) icon is pressed.
+  // Runs when the delete button is pressed.
   final VoidCallback onDelete;
 
+  // Constructor receives the task and the two actions from TasksPage.
   const TaskTile({
     super.key,
     required this.task,
@@ -21,29 +26,40 @@ class TaskTile extends StatelessWidget {
     required this.onDelete,
   });
 
+  // Builds the task card.
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        // Checkbox on the left. Ticking it sends the new value to HomePage.
-        leading: Checkbox(
-          value: task.isCompleted,
-          onChanged: onToggle,
-        ),
+    final scheme = Theme.of(context).colorScheme;
 
-        // Task title. A completed task gets a line through it.
+    // Remembers whether this task is completed.
+    final done = task.isCompleted;
+
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+
+      // Completed tasks get a soft tint so they stand out from pending ones.
+      color: done ? scheme.primaryContainer.withValues(alpha: 0.35) : null,
+
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+
+        // Checkbox used to mark the task as completed.
+        leading: Checkbox(value: done, onChanged: onToggle),
+
+        // Task title. Completed tasks are crossed out and faded.
         title: Text(
           task.title,
           style: TextStyle(
-            decoration: task.isCompleted
-                ? TextDecoration.lineThrough
-                : TextDecoration.none,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            decoration: done ? TextDecoration.lineThrough : null,
+            color: done ? scheme.outline : null,
           ),
         ),
 
-        // Bin icon on the right. Pressing it deletes this task.
+        // Delete button shown on every task.
         trailing: IconButton(
-          icon: const Icon(Icons.delete_outline),
+          icon: Icon(Icons.delete_outline, color: scheme.error),
           tooltip: 'Delete task',
           onPressed: onDelete,
         ),
