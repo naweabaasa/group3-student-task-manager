@@ -83,7 +83,7 @@ class _TasksPageState extends State<TasksPage> {
     _selectedDueDate = null;
   }
 
-  // Shows a small celebration popup with flowers when a task is completed.
+  // Shows a small celebration popup with moving party emojis when a task is completed.
   void _showCongrats(String taskTitle) {
     showDialog(
       context: context,
@@ -104,40 +104,48 @@ class _TasksPageState extends State<TasksPage> {
             curve: Curves.elasticOut,
             builder: (context, scale, child) =>
                 Transform.scale(scale: scale, child: child),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+
+            // A compact card: the message in the middle, emojis moving around it.
+            child: SizedBox(
+              width: 300,
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-
-                  // Row of flowers.
-                  const Text(
-                    '🌸 🌺 🌷 🌼 🌻',
-                    style: TextStyle(fontSize: 32),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  Text(
-                    'Congratulations!',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green.shade700,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 28,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Congratulations!',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green.shade700,
+                              ),
                         ),
+
+                        const SizedBox(height: 8),
+
+                        // Names the task that was just finished.
+                        Text(
+                          'You finished "$taskTitle"',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
                   ),
 
-                  const SizedBox(height: 8),
-
-                  // Names the task that was just finished.
-                  Text(
-                    'You finished "$taskTitle"',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                  // Party emojis that pop, drift, spin and fade away.
+                  const Positioned.fill(
+                    child: IgnorePointer(child: _ConfettiBurst()),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  const Text('🌹 🌼 🌸 🌺 🌷', style: TextStyle(fontSize: 32)),
                 ],
               ),
             ),
@@ -822,6 +830,97 @@ class _TasksPageState extends State<TasksPage> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+// Party emojis that pop in, drift upwards while spinning, then fade out.
+class _ConfettiBurst extends StatefulWidget {
+  const _ConfettiBurst();
+
+  @override
+  State<_ConfettiBurst> createState() => _ConfettiBurstState();
+}
+
+class _ConfettiBurstState extends State<_ConfettiBurst>
+    with SingleTickerProviderStateMixin {
+
+  // Each piece: [x position (0-1), y position (0-1), start delay (0-1),
+  // how far it rises in pixels, spin direction and amount, emoji size].
+  static const List<List<double>> _pieces = [
+    [0.06, 0.55, 0.00, 70, -0.8, 28],
+    [0.22, 0.05, 0.06, 55, 0.9, 30],
+    [0.36, 0.95, 0.12, 80, -0.5, 26],
+    [0.50, 0.00, 0.03, 50, 0.7, 32],
+    [0.64, 0.95, 0.10, 75, -0.9, 28],
+    [0.78, 0.05, 0.05, 60, 0.6, 30],
+    [0.94, 0.60, 0.14, 70, -0.7, 26],
+    [0.12, 0.85, 0.18, 55, 0.8, 24],
+    [0.88, 0.25, 0.16, 55, -0.6, 24],
+  ];
+
+  // Runs once for about 2.2 seconds, just before the popup closes itself.
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..forward();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final t = _controller.value;
+
+            // Fades everything out during the last 25% of the animation.
+            final fade =
+                t < 0.75 ? 1.0 : (1 - (t - 0.75) / 0.25).clamp(0.0, 1.0);
+
+            return Opacity(
+              opacity: fade,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  for (final p in _pieces) _piece(p, t, box.biggest),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // Builds one moving emoji for the current time t (0 to 1).
+  Widget _piece(List<double> p, double t, Size area) {
+    final x = p[0], y = p[1], delay = p[2], rise = p[3], spin = p[4], size = p[5];
+
+    // How far this piece has travelled since it started.
+    final local = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
+
+    // Pops in quickly at the start.
+    final scale = Curves.elasticOut.transform((local / 0.2).clamp(0.0, 1.0));
+
+    // Sways sideways a little while rising.
+    final sway = spin * 24 * (local < 0.5 ? local : 1 - local);
+
+    return Positioned(
+      left: x * area.width - size / 2 + sway,
+      top: y * area.height - size / 2 - rise * local,
+      child: Transform.rotate(
+        angle: spin * local * 6.28,
+        child: Transform.scale(
+          scale: scale,
+          child: Text('🎊', style: TextStyle(fontSize: size)),
         ),
       ),
     );
