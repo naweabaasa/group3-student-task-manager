@@ -83,6 +83,70 @@ class _TasksPageState extends State<TasksPage> {
     _selectedDueDate = null;
   }
 
+  // Shows a small celebration popup with flowers when a task is completed.
+  void _showCongrats(String taskTitle) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black38,
+      builder: (dialogContext) {
+
+        // Closes the popup by itself after a short time.
+        // dialogContext.mounted is false if the user already closed it.
+        Future.delayed(const Duration(milliseconds: 2500), () {
+          if (dialogContext.mounted) Navigator.pop(dialogContext);
+        });
+
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0.6, end: 1),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.elasticOut,
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+
+                  // Row of flowers.
+                  const Text(
+                    '🌸 🌺 🌷 🌼 🌻',
+                    style: TextStyle(fontSize: 32),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'Congratulations!',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green.shade700,
+                        ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  // Names the task that was just finished.
+                  Text(
+                    'You finished "$taskTitle"',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  const Text('🌹 🌼 🌸 🌺 🌷', style: TextStyle(fontSize: 32)),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   // Asks the user to confirm before every task is deleted.
   Future<void> _confirmDeleteAll() async {
     final confirmed = await showDialog<bool>(
@@ -742,7 +806,14 @@ class _TasksPageState extends State<TasksPage> {
                               final originalIndex = widget.tasks.indexOf(task);
                               return TaskTile(
                                 task: task,
-                                onToggle: (value) => widget.onToggle(originalIndex, value),
+                                onToggle: (value) {
+                                  widget.onToggle(originalIndex, value);
+
+                                  // Shows the popup only when the task is ticked as complete.
+                                  if (value == true) {
+                                    _showCongrats(task.title);
+                                  }
+                                },
                                 onDelete: () => widget.onDelete(originalIndex),
                                 onEdit: () => _editTask(originalIndex),
                               );
