@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Imports the ProgressPage being tested.
-import 'package:student_task_manager/pages/progress_page.dart';
+import 'package:student_nest/pages/progress_page.dart';
 
 // Wraps a widget inside MaterialApp and Scaffold for testing.
 Widget _wrap(Widget child) {
@@ -87,5 +87,64 @@ void main() {
 
     // Checks whether the progress percentage is 100%.
     expect(find.text('100%'), findsOneWidget);
+  });
+
+  // Tests whether the "Up next" card lists pending tasks and hides extras.
+  testWidgets('up next card lists pending tasks and counts the rest',
+      (tester) async {
+
+    // Loads the page with four pending task titles.
+    await tester.pumpWidget(
+      _wrap(const ProgressPage(
+        total: 4,
+        completed: 0,
+        pending: 4,
+        upNext: ['Task A', 'Task B', 'Task C', 'Task D'],
+      )),
+    );
+
+    // Checks that the card and the first three titles are shown.
+    expect(find.text('Up next'), findsOneWidget);
+    expect(find.text('Task A'), findsOneWidget);
+    expect(find.text('Task C'), findsOneWidget);
+
+    // Checks that the fourth task is summarised instead of listed.
+    expect(find.text('Task D'), findsNothing);
+    expect(find.text('+1 more'), findsOneWidget);
+  });
+
+  // Tests that the "Up next" card is hidden when nothing is pending.
+  testWidgets('up next card is hidden when there are no pending tasks',
+      (tester) async {
+    await tester.pumpWidget(
+      _wrap(const ProgressPage(total: 2, completed: 2, pending: 0)),
+    );
+
+    expect(find.text('Up next'), findsNothing);
+  });
+
+  // Tests that the "Completed" card lists finished tasks and is hidden if none.
+  testWidgets('completed card lists finished tasks', (tester) async {
+    await tester.pumpWidget(
+      _wrap(const ProgressPage(
+        total: 2,
+        completed: 1,
+        pending: 1,
+        upNext: ['Task B'],
+        doneTasks: ['Task A'],
+      )),
+    );
+
+    expect(find.text('Completed'), findsNWidgets(2)); // stat label + card
+    expect(find.text('Task A'), findsOneWidget);
+  });
+
+  testWidgets('completed card is hidden when nothing is completed',
+      (tester) async {
+    await tester.pumpWidget(
+      _wrap(const ProgressPage(total: 1, completed: 0, pending: 1)),
+    );
+
+    expect(find.text('Completed'), findsOneWidget); // stat label only
   });
 }

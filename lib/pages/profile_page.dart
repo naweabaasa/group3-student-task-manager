@@ -54,7 +54,10 @@ class ProfilePage extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [scheme.primary, scheme.tertiary],
+          colors: [
+            scheme.primary,
+            Color.lerp(scheme.primary, scheme.tertiary, 0.5) ?? scheme.tertiary,
+          ],
         ),
         borderRadius: BorderRadius.circular(24),
       ),
@@ -115,6 +118,9 @@ class ProfilePage extends StatelessWidget {
     final entries = profile.entries.toList();
 
     return Card(
+      // Removes the card's default outer margin so it lines up with the
+      // header above it and the Edit button below it.
+      margin: EdgeInsets.zero,
       child: Column(
         children: [
           // Loop through the list and create one row for every detail.
@@ -160,27 +166,34 @@ class ProfilePage extends StatelessWidget {
     return ValueListenableBuilder<Map<String, String>>(
       valueListenable: ProfileData.profile,
       builder: (context, profile, _) {
-        // ListView (not Column) so the page can scroll on small screens.
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // Coloured header with avatar and name.
-            _buildHeader(context, profile),
+        // Centres the content and stops it stretching on wide screens.
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            // ListView (not Column) so the page can scroll on small screens.
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Coloured header with avatar and name.
+                _buildHeader(context, profile),
 
-            const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-            // Card listing all the details.
-            _buildDetailsCard(context, profile),
+                // Card listing all the details.
+                _buildDetailsCard(context, profile),
 
-            const SizedBox(height: 16),
+                const SizedBox(height: 16),
 
-            // Button that opens the edit form.
-            FilledButton.icon(
-              onPressed: () => _openEditSheet(context, profile),
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('Edit profile'),
+                // Button that opens the edit form.
+                FilledButton.icon(
+                  onPressed: () => _openEditSheet(context, profile),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit profile'),
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -332,6 +345,3 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     );
   }
 }
-
-
-
